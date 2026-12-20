@@ -1,0 +1,47 @@
+services:
+  test:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: fastapi-test
+    profiles: ["dev"]
+    volumes:
+      - .:/app
+    command: ["pytest"]
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: fastapi-dev
+    profiles: ["dev"]
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/app
+    depends_on: 
+      test:
+        condition: service_completed_successfully
+    command: ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
+
+  api-prod:
+    build:
+      context: .
+      dockerfile: Dockerfile.prod
+    container_name: fastapi-prod
+    profiles: ["prod"]
+    expose:
+      - "8000"
+    restart: unless-stopped
+
+  nginx-prod:
+    image: nginx:alpine
+    container_name: fastapi-nginx-prod
+    profiles: ["prod"]
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - api-prod
+    restart: unless-stopped
