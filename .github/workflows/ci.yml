@@ -1,21 +1,20 @@
-
 name: Tests
- 
+
 on:
   push:
     branches: [master]
   pull_request:
- 
+
 jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
- 
-      - uses: docker/setup-buildx-action@v3
- 
+      - uses: actions/checkout@v6
+
+      - uses: docker/setup-buildx-action@v4
+
       - name: Build dev image
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           file: Dockerfile.dev
@@ -23,7 +22,6 @@ jobs:
           tags: fastapi-dev:ci
           cache-from: type=gha
           cache-to: type=gha,mode=max
- 
-      # Same as the compose "test" service: mount the repo at /app and run pytest
+
       - name: Run tests
-        run: docker run --rm -v "$PWD":/app fastapi-dev:ci pytest
+        run: docker run --rm fastapi-dev:ci pytest
